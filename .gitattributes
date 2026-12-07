@@ -1,0 +1,17 @@
+# Text is LF on every machine. The workspace is cloned on macOS and Windows,
+# often on a USB drive with no symlinks and no file ownership. One CRLF commit
+# turns every later diff into a whole-file change for the other machine.
+* text=auto eol=lf
+
+# Binaries: never normalize
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary

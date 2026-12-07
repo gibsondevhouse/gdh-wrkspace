@@ -1,0 +1,79 @@
+# ── The private overlay. Only its README files ship. ───────────────
+# People, your own projects, your XP and anything machine-specific.
+# Version it separately if you want: `git init` inside private/ makes
+# it its own (private) repo; this repo never sees it.
+/private/*
+!/private/README.md
+
+# ── Cloned repos for study. Disposable: everything worth keeping is a study. ──
+/clones/*
+!/clones/README.md
+
+# ── Settings for this machine ─────────────────────────────────────
+/config/*.local.json
+/config/*.local.md
+
+# ── Agent tools' local state (never the agentkit/ sources) ────────
+.claude/
+.gemini/
+.codex/
+.cursor/
+.agents/
+.impeccable/
+.freebuff/
+.cloud-attachments/
+*.local.md
+
+# ── Credentials: a public repo is not a safe, a private one is not either ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.npmrc
+.netrc
+credentials*.json
+serviceAccount*.json
+*-key.txt
+*_key.txt
+
+# ── Not knowledge: installer payloads, archives, disk images ──────
+*.dmg
+*.iso
+*.pkg
+*.msi
+*.exe
+*.zip
+*.7z
+*.tar.gz
+
+# ── Python ─────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# ── Editors ────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*~
+
+# ── Operating system and drive root ───────────────────────────────
+.DS_Store
+._*
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+.TemporaryItems/
+Thumbs.db
+ehthumbs.db
+desktop.ini
+System Volume Information/
+$RECYCLE.BIN/
+*.lnk
+
+# ── Scratch ────────────────────────────────────────────────────────
+tmp/
+scratch/

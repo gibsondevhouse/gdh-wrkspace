@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs the workspace's one check command before every commit.
+# Install: cp tools/hooks/pre-commit .git/hooks/pre-commit
+# (On Windows, git runs this through its own sh; no chmod needed on exFAT.)
+cd "$(git rev-parse --show-toplevel)" || exit 1
+python tools/check.py

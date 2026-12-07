@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "me": {
+    "handle": "your-handle",
+    "identities": ["Your Name", "you@example.com"]
+  },
+  "machines": {
+    "YOUR-WINDOWS-PC": {
+      "private_root": "D:/dev-private",
+      "skill_targets": [
+        "~/.claude/skills",
+        "~/.agents/skills",
+        "~/.codex/skills",
+        "~/.gemini/skills"
+      ],
+      "agent_targets": [
+        "~/.claude/agents"
+      ],
+      "projects": {
+        "my-app": "C:/code/my-app"
+      },
+      "docs_export": "C:/Users/you/Documents/dev-docs"
+    },
+    "your-macbook": {
+      "private_root": "/Volumes/drive/dev-private",
+      "skill_targets": [
+        "~/.claude/skills",
+        "~/.agents/skills",
+        "~/.codex/skills"
+      ],
+      "agent_targets": [
+        "~/.claude/agents"
+      ],
+      "projects": {
+        "my-app": "/Volumes/drive/code/my-app"
+      },
+      "docs_export": "~/Documents/dev-docs"
+    }
+  }
+}
