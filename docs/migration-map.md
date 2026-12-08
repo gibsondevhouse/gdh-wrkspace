@@ -34,10 +34,10 @@ Where every piece of the two older workspaces landed. Written as the plan on 202
 | `apps/desktop/ui/` (design system, home screen) | Code, not knowledge; `decisions/0011` |
 | `apps/desktop/` README, `PRODUCT.md`, `DESIGN.md`, `IDEA.md`, `docs/vision.md`, `docs/pipeline.md`, `docs/setup.md`, `docs/decisions/` | Skill Monger's own product docs; the old root `README.md` and `AGENTS.md` were moved beside them |
 | `apps/cli/` | Parked fork, gitignored |
-| `ingest/*` | Clones; re-clone into `clones/` with `tools/clone.py` when a study is reread |
+| `ingest/*` | Clones, deleted 2026-12-07; re-clone into `clones/` with `tools/clone.py` when a study is reread |
 | `brain/.cloud-attachments/`, `brain/.freebuff/`, `.impeccable/`, `.gemini/` | Tool state |
 | `core-flow/`, `ingest/hermes-*` | Empty |
-| `brain/`, `brain/repos/shinjuterasu/` | Fully migrated; left in place, read-only, until the owner has read everything once in its new home and archives them |
+| `brain/`, `brain/repos/shinjuterasu/` | Fully migrated, then deleted from the drive on 2026-12-07. The shinjuterasu history lives on GitHub; the third-party skills in `brain/general/` keep their installed copies in the home folder |
 
 The two sources:
 
@@ -152,4 +152,4 @@ Each has a proposed answer recorded as a decision; accept, reject or amend them.
 5. Move cross-project decisions (0008-0010); project-only ones went to each project's `decisions/`.
 6. Move the three studies; people stripped into private profiles.
 7. Lay out the private workspace: people, projects, xp, config, drafts, clones, root docs.
-8. **Owner:** read every moved file once in its new home, then archive `apps/`, `brain/` and `ingest/` on the drive.
+8. **Owner:** `brain/` and `ingest/` cleared 2026-12-07. Still to do: read every moved file once in its new home; decide what becomes of `apps/desktop/`.
