@@ -46,6 +46,7 @@ Sections are ordered the way a newcomer should read them.
 ### Backend (`knowledge/backend/`)
 
 - [YouTube embed-first viewer without an API key](knowledge/backend/youtube-embed-first-viewer-without-api-key.md) — A shelf service that plays through YouTube's embed and syndicates via oEmbed and RSS, with no key, no quota and no scraping.
+- [pygooglenews: Google News headlines and search from Python](knowledge/backend/pygooglenews-google-news-headlines-and-search-from-python.md) — An unofficial Python wrapper for Google News's RSS feed: its four calls, search operators and time windows, and the limits and breakages to plan for.
 
 ### Data (`knowledge/data/`)
 
