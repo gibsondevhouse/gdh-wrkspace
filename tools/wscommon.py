@@ -16,13 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 # Folders whose Markdown documents must carry frontmatter and an index line.
 DOC_DIRS = ("knowledge", "decisions", "studies", "docs")
 # Everything shipped that may hold Markdown (checked for paths, endings, names).
-SHIPPED_DIRS = ("knowledge", "decisions", "studies", "docs", "agentkit", "templates", "tools", "config")
+SHIPPED_DIRS = ("knowledge", "decisions", "studies", "docs", "agentkit", "templates", "tools", "config", "mcp")
 # Ignored folders: only their README may be tracked.
 PRIVATE_DIRS = ("private", "clones")
+# Private workspace folders (checked by `check.py --private`).
+PRIVATE_DOC_DIRS = ("people", "projects", "xp", "config", "drafts")
+PRIVATE_LAYOUT_DIRS = ("people", "projects", "xp", "config", "drafts", "clones")
 # Every shipped top-level folder must exist and have a README.
 LAYOUT_DIRS = (
     "docs", "knowledge", "decisions", "agentkit", "studies", "templates", "tools", "config",
-    "clones", "private",
+    "clones", "private", "mcp", "mcp/teardown-lab",
     "knowledge/ai-agents", "knowledge/architecture", "knowledge/backend", "knowledge/data",
     "knowledge/frontend", "knowledge/generative-media", "knowledge/infrastructure",
     "knowledge/process", "knowledge/security", "knowledge/testing",
@@ -31,6 +34,7 @@ LAYOUT_DIRS = (
 TOPICS = tuple(d.split("/", 1)[1] for d in LAYOUT_DIRS if d.startswith("knowledge/"))
 
 KINDS = {"guide", "standard", "checklist", "runbook", "reference", "study", "decision"}
+PRIVATE_KINDS = KINDS | {"audit"}
 DOC_STATUSES = {"draft", "current", "superseded"}
 DECISION_STATUSES = {"proposed", "accepted", "rejected", "superseded"}
 REQUIRED_KEYS = ("title", "kind", "status", "created", "updated")
@@ -93,6 +97,21 @@ def parse_frontmatter(text: str) -> dict | None:
     return out
 
 
+IGNORED_DIR_NAMES = frozenset({
+    "__pycache__",
+    ".venv",
+    "venv",
+    "node_modules",
+    ".pytest_cache",
+    ".ruff_cache",
+})
+
+
+def is_ignored_path(path: Path) -> bool:
+    """Return True if any path component is a venv, cache, or .egg-info directory."""
+    return any(part in IGNORED_DIR_NAMES or part.endswith(".egg-info") for part in path.parts)
+
+
 def iter_markdown(root: Path, dirs) -> list[Path]:
     files: list[Path] = []
     for d in dirs:
@@ -100,7 +119,7 @@ def iter_markdown(root: Path, dirs) -> list[Path]:
         if not base.exists():
             continue
         for p in sorted(base.rglob("*.md")):
-            if "__pycache__" in p.parts:
+            if is_ignored_path(p):
                 continue
             files.append(p)
     return files
@@ -112,7 +131,22 @@ def is_agent_file(root: Path, p: Path) -> bool:
     parts = p.relative_to(root).parts
     if p.name == "SKILL.md":
         return True
-    return parts[0] == "studies" and len(parts) > 2 and parts[2] in ("skills", "agents", "hooks", "workflows")
+    if parts[0] == "studies" and len(parts) > 2 and parts[2] in ("skills", "agents", "hooks", "workflows"):
+        return True
+    if parts[0] == "projects" and len(parts) > 2:
+        if parts[2] in ("skills", "agents", "hooks", "workflows", "settings", "commands", "templates", "archive"):
+            return True
+        if len(parts) > 4 and parts[2] == "repos" and parts[4] in ("skills", "agents", "hooks", "workflows"):
+            return True
+        if len(parts) == 3 and parts[2] == "instructions.md":
+            return True
+    return False
+
+
+def write_text(path: Path, text: str) -> None:
+    """Write UTF-8 text with LF line endings on every OS and Python 3.9+."""
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def rel(root: Path, p: Path) -> str:
@@ -147,3 +181,9 @@ def machine_settings(root: Path) -> tuple[str, dict | None]:
     if not s:
         return host, None
     return host, (s.get("machines") or {}).get(host)
+
+
+def private_root(root: Path) -> Path:
+    _, cfg = machine_settings(root)
+    raw = (cfg or {}).get("private_root")
+    return Path(raw).expanduser() if raw else root / "private"

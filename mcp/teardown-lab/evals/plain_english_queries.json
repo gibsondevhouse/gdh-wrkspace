@@ -1,0 +1,105 @@
+{
+  "version": 2,
+  "description": "Plain-English, paraphrased, and negative/out-of-domain queries evaluated against the hybrid search pool.",
+  "cases": [
+    {
+      "id": "pe-01",
+      "query": "prevent terminal flickering when streaming output",
+      "expected_card_ids": ["card-1c62048ec905"]
+    },
+    {
+      "id": "pe-02",
+      "query": "ask permission before deleting files or running destructive tools",
+      "expected_card_ids": ["card-1b0ed95a0c98"]
+    },
+    {
+      "id": "pe-03",
+      "query": "save session history offline in sqlite",
+      "expected_card_ids": ["card-d30ccf0bc738"]
+    },
+    {
+      "id": "pe-04",
+      "query": "stop bots from flooding or spamming the api",
+      "expected_card_ids": ["card-f7df5706fcd4"]
+    },
+    {
+      "id": "pe-05",
+      "query": "prevent leaking api secrets and credentials in logs",
+      "expected_card_ids": ["card-901ec5ff78d4"]
+    },
+    {
+      "id": "pe-06",
+      "query": "avoid hanging requests when upstream services crash",
+      "expected_card_ids": ["card-d2224c09771e"]
+    },
+    {
+      "id": "pe-07",
+      "query": "block prompt injection in untrusted markdown files",
+      "expected_card_ids": ["card-6b79479f466c"]
+    },
+    {
+      "id": "pe-08",
+      "query": "compare webhook tokens without timing side channels",
+      "expected_card_ids": ["card-8e11a890cff1"]
+    },
+    {
+      "id": "pe-09",
+      "query": "my terminal ui keeps flashing and lagging when tokens arrive fast",
+      "expected_card_ids": ["card-1c62048ec905"]
+    },
+    {
+      "id": "pe-10",
+      "query": "make sure an agent gets human confirmation before wiping a directory",
+      "expected_card_ids": ["card-1b0ed95a0c98"]
+    },
+    {
+      "id": "pe-11",
+      "query": "keep user preferences working when there is no internet",
+      "expected_card_ids": ["card-d30ccf0bc738"]
+    },
+    {
+      "id": "pe-12",
+      "query": "throttle noisy clients with exponential backoff",
+      "expected_card_ids": ["card-f7df5706fcd4"]
+    },
+    {
+      "id": "pe-13",
+      "query": "cancel hung network calls with timeout and retry",
+      "expected_card_ids": ["card-d2224c09771e"]
+    },
+    {
+      "id": "pe-14",
+      "query": "validate incoming request payloads with strict schema",
+      "expected_card_ids": ["card-7ede047c3f19"]
+    },
+    {
+      "id": "pe-15",
+      "query": "stop credential strings from ending up in stdout logs",
+      "expected_card_ids": ["card-901ec5ff78d4"]
+    },
+    {
+      "id": "pe-neg-01",
+      "query": "sourdough bread baking hydration temperature",
+      "expected_card_ids": [],
+      "expect_empty": true
+    },
+    {
+      "id": "pe-neg-02",
+      "query": "quantum entanglement photon polarization experiment",
+      "expected_card_ids": [],
+      "expect_empty": true
+    },
+    {
+      "id": "pe-neg-03",
+      "query": "organic tomato fertilizer soil ph balance",
+      "expected_card_ids": [],
+      "expect_empty": true
+    },
+    {
+      "id": "pe-neg-04",
+      "query": "baroque counterpoint fugue voice leading harmony",
+      "expected_card_ids": [],
+      "expect_empty": true
+    }
+  ]
+}

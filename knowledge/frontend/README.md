@@ -16,6 +16,7 @@ UI frameworks, styling systems, accessibility and design systems.
 
 ## Documents
 
+- [Motion tokens and scaffolding for a monochrome design system](motion-tokens-and-scaffolding-for-a-monochrome-design-system.md) — Duration scale, no-overshoot springs, state patterns and the six-layer scaffolding depth for a one-port editorial system.
 - [Svelte 5 runes patterns](svelte5-runes-patterns.md) — The house idioms for `$props`, `$derived` vs `$effect`, snippets and typed component contracts in runes mode.
 - [Tailwind v4 + daisyUI 5 + baby-ui coexistence](tailwind4-daisyui-babyui-coexistence.md) — Precedence rules for running two component systems on one CSS-first Tailwind config, and the unused-theme pattern.
 - [Accessibility checklist](a11y-checklist.md) — Non-negotiables for every page plus the per-PR verification walk.

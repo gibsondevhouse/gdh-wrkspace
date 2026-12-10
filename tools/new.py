@@ -50,7 +50,7 @@ def add_index_line(root: Path, section_marker: str, line: str) -> None:
     body.append(line)
     body.append("")
     lines[start + 1:end] = body
-    index.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    ws.write_text(index, "\n".join(lines))
 
 
 def write_from_template(root: Path, template: Path, dest: Path, **values: str) -> None:
@@ -62,7 +62,7 @@ def write_from_template(root: Path, template: Path, dest: Path, **values: str) -
     title = values.get("title")
     if title:
         text = text.replace("<Title>", title, 1)
-    dest.write_text(text, encoding="utf-8", newline="\n")
+    ws.write_text(dest, text)
     print(f"wrote  {ws.rel(root, dest)}")
 
 
@@ -90,7 +90,7 @@ def new_decision(root: Path, title: str) -> None:
     text = (root / "decisions" / "TEMPLATE.md").read_text(encoding="utf-8")
     text = fill(text, title=title, created=d, updated=d, status="proposed")
     text = text.replace("<The decision, as one sentence>", title)
-    dest.write_text(text, encoding="utf-8", newline="\n")
+    ws.write_text(dest, text)
     print(f"wrote  {ws.rel(root, dest)}")
     add_index_line(root, "(decisions/)", f"- [{n:04d} — {title}]({ws.rel(root, dest)})")
     print(f"indexed {ws.rel(root, dest)}")
@@ -105,7 +105,7 @@ def new_study(root: Path, slug: str) -> None:
     write_from_template(root, root / "templates" / "study.md", dest, created=d, updated=d, title=f"{owner}/{repo}")
     text = dest.read_text(encoding="utf-8").replace("<owner/repo>", f"{owner}/{repo}")
     text = text.replace("https://github.com/<owner>/<repo>", f"https://github.com/{owner}/{repo}")
-    dest.write_text(text, encoding="utf-8", newline="\n")
+    ws.write_text(dest, text)
     add_index_line(root, "(studies/)", f"- [{owner}/{repo}]({ws.rel(root, dest)}) — <one sentence>")
     print(f"indexed {ws.rel(root, dest)}")
     print(f"clone it to clones/{slug}/ and record the commit in source_commit")
@@ -123,7 +123,7 @@ def new_skill(root: Path, name: str) -> None:
     d = ws.today()
     text = fill(text, name=name)
     text = text.replace("YYYY-MM-DD", d).replace("# Skill name", f"# {name}")
-    skill.write_text(text, encoding="utf-8", newline="\n")
+    ws.write_text(skill, text)
     print(f"wrote  {ws.rel(root, skill)}")
     print("list it in agentkit/skills/README.md or INDEX.md when it is ready")
 
@@ -133,14 +133,14 @@ def new_private(root: Path) -> None:
         (root / "private" / d).mkdir(parents=True, exist_ok=True)
     index = root / "private" / "INDEX.md"
     if not index.exists():
-        index.write_text(
+        ws.write_text(
+            index,
             "# Private index\n\nEvery private document, linked. Same rule as the public index.\n\n"
             "## People\n\n## Projects\n\n## XP\n\n## Config\n",
-            encoding="utf-8", newline="\n",
         )
     ident = root / "private" / "people" / "identities.json"
     if not ident.exists():
-        ident.write_text('{\n  "version": 1,\n  "handles": {}\n}\n', encoding="utf-8", newline="\n")
+        ws.write_text(ident, '{\n  "version": 1,\n  "handles": {}\n}\n')
     print("private/ overlay is in place (git ignores it)")
 
 

@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""teardown-lab MCP stdio server entrypoint (`lab-mcp`).
+
+Cross-platform `.venv` Python lookup (`Scripts/python.exe` on Windows,
+`bin/python` on POSIX) if `mcp` is not importable in the current interpreter.
+Never embeds personal absolute paths.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+TD_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _venv_python() -> Path:
+    if os.name == "nt":
+        return TD_ROOT / ".venv" / "Scripts" / "python.exe"
+    return TD_ROOT / ".venv" / "bin" / "python"
+
+
+try:
+    import mcp  # type: ignore  # noqa: F401
+except ImportError:
+    venv_py = _venv_python()
+    if venv_py.is_file() and Path(sys.executable).resolve() != venv_py.resolve():
+        if os.name == "nt":
+            raise SystemExit(subprocess.call([str(venv_py), str(Path(__file__).resolve()), *sys.argv[1:]]))
+        os.execv(str(venv_py), [str(venv_py), str(Path(__file__).resolve()), *sys.argv[1:]])
+    sys.stderr.write(
+        "error: `mcp` SDK is not installed; run `uv sync` in teardown-lab or install `teardown-lab`.\n"
+    )
+    sys.exit(1)
+
+if str(TD_ROOT) not in sys.path:
+    sys.path.insert(0, str(TD_ROOT))
+
+from core.mcp_server import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs check.py --private before every commit in the private workspace repo.
+# Install: cp tools/hooks/pre-commit-private <private_root>/.git/hooks/pre-commit
+ROOT="$(git rev-parse --show-toplevel)" || exit 1
+cd "$ROOT" || exit 1
+if command -v python3 >/dev/null 2>&1 && python3 -c "" >/dev/null 2>&1; then
+  PY=python3
+else
+  PY=python
+fi
+for CHECK in "../gdh-wrkspace/tools/check.py" "../tools/check.py" "gdh-wrkspace/tools/check.py"; do
+  if [ -f "$CHECK" ]; then
+    exec "$PY" "$CHECK" --private --private-root "$ROOT"
+  fi
+done
+echo "pre-commit: could not locate gdh-wrkspace/tools/check.py" >&2
+exit 1

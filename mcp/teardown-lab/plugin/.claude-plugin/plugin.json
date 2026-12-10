@@ -1,0 +1,19 @@
+{
+  "name": "teardown-lab",
+  "version": "0.3.0",
+  "license": "MIT",
+  "description": "Reverse-engineering, static candidate mining, hybrid FTS5 + fastembed search, and Two-Sided Card harvesting for cloned repositories.",
+  "author": {
+    "name": "gdh-dev"
+  },
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": {
+    "teardown-lab": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/launch_mcp.py"
+      ]
+    }
+  }
+}

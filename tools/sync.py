@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from dataclasses import dataclass
@@ -44,6 +45,8 @@ PROJECT_DESTINATIONS = {
     "agents": [".claude/agents"],
     "workflows": [".claude/workflows"],
 }
+OPTIONAL_PROJECT_KINDS = ("hooks", "settings")
+ALLOWED_PROJECT_KINDS = tuple(PROJECT_DESTINATIONS) + OPTIONAL_PROJECT_KINDS
 GENERAL_DESTINATIONS = {
     "skills": [
         "~/.agents/skills",  # shared folder; Codex loads user skills from here
@@ -110,8 +113,7 @@ def machine(root: Path) -> dict:
 
 
 def private_root(root: Path) -> Path:
-    raw = machine(root).get("private_root")
-    return Path(raw).expanduser() if raw else root / "private"
+    return ws.private_root(root)
 
 
 def suite_names(root: Path) -> list:
@@ -153,8 +155,8 @@ def project_destinations(src: Path) -> dict:
     if not isinstance(override, dict):
         raise SuiteError(f'{path} must hold an object such as {{"skills": [".agents/skills"]}}')
     for kind, folders in override.items():
-        if kind not in PROJECT_DESTINATIONS:
-            raise SuiteError(f"{path}: '{kind}' is not one of {', '.join(PROJECT_DESTINATIONS)}")
+        if kind not in ALLOWED_PROJECT_KINDS:
+            raise SuiteError(f"{path}: '{kind}' is not one of {', '.join(ALLOWED_PROJECT_KINDS)}")
         if not isinstance(folders, list) or not folders or not all(isinstance(f, str) and f for f in folders):
             raise SuiteError(f"{path}: '{kind}' must be a non-empty list of folders")
         dests[kind] = folders
@@ -184,6 +186,16 @@ def list_units(kind: str, folder: Path) -> list:
         return sorted(d.name for d in folder.iterdir() if d.is_dir() and not d.name.startswith("_") and (d / "SKILL.md").is_file())
     if kind == "agents":
         return sorted(f.name for f in folder.iterdir() if f.is_file() and f.suffix == ".md" and f.name not in SKIP_NAMES)
+    if kind == "hooks":
+        return sorted(
+            f.name for f in folder.iterdir()
+            if f.is_file() and f.suffix != ".md" and not f.name.startswith(".") and f.name not in SKIP_NAMES
+        )
+    if kind == "settings":
+        return sorted(
+            f.name for f in folder.iterdir()
+            if f.is_file() and f.suffix == ".json" and not f.name.endswith(".local.json") and f.name not in SKIP_NAMES
+        )
     return sorted(f.name for f in folder.iterdir() if f.is_file() and f.name not in SKIP_NAMES)
 
 
@@ -239,7 +251,7 @@ def compare(suite: Suite):
             seen[real] = dest
             primary = index == 0
             units = set(list_units(kind, suite.src / kind))
-            if primary and suite.is_project:
+            if suite.is_project:
                 units |= set(list_units(kind, dst_dir))
             for name in sorted(units):
                 src_files = unit_files(suite.src / kind / name)
@@ -251,8 +263,8 @@ def compare(suite: Suite):
                     key = f"{kind}/{name}/{rel}" if rel else f"{kind}/{name}"
                     entries.append(Entry(unit, rel, src, dst, state_of(src, dst), primary, key))
     hooks = suite.src / "hooks"
-    if hooks.is_dir():
-        for spec in list_units("hooks", hooks):
+    if hooks.is_dir() and "hooks" not in suite.destinations:
+        for spec in sorted(f.name for f in hooks.iterdir() if f.is_file() and f.name not in SKIP_NAMES):
             notes.append(f"hooks/{spec}: hooks are installed by hand, see the file")
     for kind in ("workflows", "agents", "skills"):
         if kind not in suite.destinations and list_units(kind, suite.src / kind):
@@ -266,16 +278,31 @@ def newer_side(entry: Entry) -> str:
 
 def suite_problems(src: Path) -> list:
     folder = src / "skills"
-    return [(name,) + tuple(validate.check_skill(folder / name)) for name in list_units("skills", folder)]
+    problems = [(f"skills/{name}",) + tuple(validate.check_skill(folder / name)) for name in list_units("skills", folder)]
+    settings_dir = src / "settings"
+    for name in list_units("settings", settings_dir):
+        p = settings_dir / name
+        errs: list[str] = []
+        try:
+            text = p.read_text(encoding="utf-8")
+            json.loads(text)
+            for i, line in enumerate(text.splitlines(), 1):
+                if ws.PERSONAL_PATH_RE.search(line):
+                    errs.append(f"line {i}: personal absolute path")
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            errs.append(f"invalid JSON: {exc}")
+        if errs:
+            problems.append((f"settings/{name}", errs, []))
+    return problems
 
 
 def print_problems(problems: list) -> int:
     count = 0
     for name, errors, warnings in problems:
         for m in errors:
-            print(f"  E  skills/{name}: {m}")
+            print(f"  E  {name}: {m}")
         for m in warnings:
-            print(f"  W  skills/{name}: {m}")
+            print(f"  W  {name}: {m}")
         count += len(errors)
     return count
 
@@ -307,6 +334,8 @@ def print_report(suite: Suite, entries: list, notes: list) -> None:
 def copy_file(src: Path, dst: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, dst)
+    if os.access(src, os.X_OK) or src.parent.name == "hooks":
+        dst.chmod(dst.stat().st_mode | 0o111)
 
 
 def pull_plan(entries: list):
@@ -361,7 +390,7 @@ def cmd_push(root: Path, a) -> int:
     stub = suite.target / CLAUDE_STUB
     if suite.is_project and (suite.src / INSTRUCTIONS_SOURCE).is_file() and not stub.exists():
         if a.apply:
-            stub.write_text(CLAUDE_STUB_TEXT, encoding="utf-8", newline="\n")
+            ws.write_text(stub, CLAUDE_STUB_TEXT)
         print(f"  {'created' if a.apply else 'would create'}  {stub}  (imports {INSTRUCTIONS_TARGET})")
     for e in entries:
         if e.state == "target_only":
@@ -409,7 +438,7 @@ def cmd_import(root: Path, a) -> int:
             copy_file(p, dest / rel)
         print(f"  {verb}  {rel}")
     errors, warnings = validate.check_skill(folder)
-    print_problems([(folder.name, errors, warnings)])
+    print_problems([(f"skills/{folder.name}", errors, warnings)])
     if errors:
         print("  push will refuse this suite until the errors (E) above are fixed.")
     if not todo:

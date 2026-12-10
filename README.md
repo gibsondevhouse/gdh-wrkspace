@@ -18,6 +18,7 @@ It is built for vibe coders who want to get organized **before** they have to di
 | [`decisions/`](decisions/README.md) | How you work, as numbered decision records: what you chose, what you rejected, why | Yes |
 | [`agentkit/`](agentkit/README.md) | Everything a coding agent loads: skills, agents, hooks, workflows, instruction templates. The single source; installed outward by a script | Yes |
 | [`studies/`](studies/README.md) | What you learned from other people's repos: about the code and the system behind it, never about the person | Yes |
+| [`mcp/`](mcp/README.md) | The public MCP server: a local repo X-ray and card library that any MCP client can call | Yes |
 | [`templates/`](templates/README.md) | The starting point for every kind of file here. Nothing is written from a blank page | Yes |
 | [`tools/`](tools/README.md) | The scripts that keep the shape honest: one check command, one scaffold command, one install command. Standard-library Python only | Yes |
 | [`docs/`](docs/README.md) | About this workspace itself: principles, layout, conventions, getting started, the migration map | Yes |

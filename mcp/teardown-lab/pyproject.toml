@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "teardown-lab"
+version = "0.3.0"
+description = "Teardown, extraction, and indexing toolchain for cloned repositories."
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.6.0,<2.0.0",
+    "tree-sitter>=0.24.0,<0.26.0",
+    "tree-sitter-language-pack>=0.7.0,<1.0.0",
+    "fastembed>=0.6.0,<1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.9.0",
+    "mypy>=1.14.0",
+]
+
+[project.scripts]
+lab = "core.cli:main"
+lab-mcp = "core.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["core"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"templates" = "core/_bundled_templates"
+"evals" = "core/_bundled_evals"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = true
+explicit_package_bases = true

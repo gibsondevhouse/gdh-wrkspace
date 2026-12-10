@@ -22,6 +22,7 @@ installed. It handles `key: value`, quoted values, one level of indented keys
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -34,6 +35,15 @@ MAX_NAME = 64
 MAX_DESCRIPTION = 1024
 MAX_COMPATIBILITY = 500
 MAX_LINES = 500
+
+READONLY_ROLE_RE = re.compile(r"\b(?:reviewer|auditor|miner|cartographer)\b", re.IGNORECASE)
+FORBIDDEN_READONLY_TOOLS = {"edit", "write", "bash", "multiedit", "notebookedit", "run_command", "shell"}
+AGENT_REQUIRED_SECTIONS = (
+    "## What you are given",
+    "## What to do",
+    "## Limits",
+    "## What to return",
+)
 
 
 class Plain(str):
@@ -207,6 +217,79 @@ def check_skill(skill_dir: Path, house: bool = False, generated: bool = False):
     if sections[-2:] != ["Gotchas", "Verify"]:
         rules.append("the last two sections must be '## Gotchas', then '## Verify'")
     return errors, warnings
+
+
+def normalize_agent_tools(raw) -> list[str]:
+    if isinstance(raw, list):
+        return [str(t).strip() for t in raw if str(t).strip()]
+    if isinstance(raw, str):
+        return [t.strip() for t in raw.split(",") if t.strip()]
+    return []
+
+
+def check_agent(
+    path: Path,
+    *,
+    require_tools_model_sections: bool = False,
+    require_source_meta: bool = False,
+    label: str | None = None,
+) -> list[str]:
+    """Validate an agent markdown definition for structure and least-privilege tools."""
+    path = Path(path)
+    r = label or str(path)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"{r}: cannot read file ({exc})"]
+
+    fm = ws.parse_frontmatter(text)
+    if fm is None:
+        return [f"{r}: missing YAML frontmatter"]
+
+    problems: list[str] = []
+    name = fm.get("name")
+    if not isinstance(name, str) or not name.strip():
+        problems.append(f"{r}: frontmatter missing `name`")
+    else:
+        if not ws.SKILL_NAME_RE.match(name) or "--" in name or name.endswith("-"):
+            problems.append(f"{r}: invalid agent name {name!r} (must be lowercase-hyphenated)")
+        if name != path.stem:
+            problems.append(f"{r}: frontmatter `name` ({name!r}) must match filename stem ({path.stem!r})")
+
+    desc = fm.get("description")
+    if not isinstance(desc, str) or not desc.strip():
+        problems.append(f"{r}: frontmatter missing non-empty `description`")
+
+    tools = normalize_agent_tools(fm.get("tools"))
+    role_text = f"{name or ''} {desc or ''}"
+    if tools and READONLY_ROLE_RE.search(role_text):
+        bad = [t for t in tools if t.lower() in FORBIDDEN_READONLY_TOOLS]
+        if bad:
+            problems.append(f"{r}: read-only role cannot include tools {bad}")
+
+    if require_tools_model_sections:
+        if not tools:
+            problems.append(f"{r}: frontmatter missing non-empty `tools`")
+        model = fm.get("model")
+        if not isinstance(model, str) or not model.strip():
+            problems.append(f"{r}: frontmatter missing non-empty `model`")
+        lines = text.splitlines()
+        headings = {line.strip() for line in lines}
+        for sec in AGENT_REQUIRED_SECTIONS:
+            if sec not in headings:
+                problems.append(f"{r}: missing required section `{sec}`")
+        for i, line in enumerate(lines, 1):
+            if ws.PERSONAL_PATH_RE.search(line):
+                problems.append(f"{r}:{i}: personal absolute path")
+
+    if require_source_meta:
+        src_repo = fm.get("metadata.source_repo") or fm.get("source_repo")
+        src_commit = fm.get("metadata.source_commit") or fm.get("source_commit")
+        if not isinstance(src_repo, str) or not src_repo.strip():
+            problems.append(f"{r}: missing `metadata.source_repo`")
+        if not isinstance(src_commit, str) or not src_commit.strip():
+            problems.append(f"{r}: missing `source_commit`")
+    return problems
 
 
 def find_skills(root: Path):

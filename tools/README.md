@@ -4,15 +4,15 @@ The scripts that keep the shape honest. Standard-library Python 3.9+ only: nothi
 
 | Script | Does |
 |---|---|
-| `check.py` | Runs every check. The one command. Exit code 0 means pass. |
+| `check.py` | Runs every check (`--private` checks the private workspace). The one command. Exit code 0 means pass. |
 | `new.py` | Scaffolds a file from its template, fills the frontmatter, adds the index line. |
 | `sync.py` | Suites: `general` (this repo's `agentkit/`, installed at user level) and one per project in `<private_root>/projects/`. `status` compares, `push` installs, `pull` brings back newer installed copies, `import` adopts a skill folder. Refuses to push a broken skill. Never deletes. |
 | `validate.py` | Checks every skill against the Agent Skills specification and the house rules. `check.py` and `sync.py` both use it. |
 | `clone.py` | Clones a repo into `clones/<owner>__<repo>/` for study (history kept, old blobs skipped, nothing run). |
 | `git_facts.py` | Prints JSON facts from a repo's git history: authors, commit counts, dates, paths touched; matches authors to handles with the private `identities.json`. |
 | `wscommon.py` | Shared constants and helpers (frontmatter reader, path rules, config). Not a command. |
-| `hooks/pre-commit` | A git hook that runs `check.py`. Install with `cp tools/hooks/pre-commit .git/hooks/pre-commit`. |
-| `tests/` | `unittest` tests. Run with `python -m unittest discover -s tools/tests`. `check.py` runs them too. |
+| `hooks/pre-commit` | A git hook that runs `check.py` (`hooks/pre-commit-private` runs `check.py --private` in the private repo). Install with `cp tools/hooks/pre-commit .git/hooks/pre-commit`. |
+| `tests/` | `unittest` tests. Run with `python -m unittest discover -s tools/tests -t tools`. `check.py` runs them too. |
 
 ## What `check.py` checks
 

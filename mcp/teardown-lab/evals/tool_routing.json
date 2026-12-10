@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "description": "Plain-English user prompts mapped to live teardown-harvester MCP tool contracts.",
+  "cases": [
+    {
+      "id": "rt-01",
+      "prompt": "Find a pattern in my library to prevent terminal flickering",
+      "expected_tool": "search_library"
+    },
+    {
+      "id": "rt-02",
+      "prompt": "Search the gold shelf for elicitation guards",
+      "expected_tool": "search_library"
+    },
+    {
+      "id": "rt-03",
+      "prompt": "How do I stop bots from spamming my API based on my saved patterns?",
+      "expected_tool": "search_library"
+    },
+    {
+      "id": "rt-04",
+      "prompt": "Look up skills in my library for SQLite offline persistence",
+      "expected_tool": "search_library"
+    },
+    {
+      "id": "rt-05",
+      "prompt": "Search the back-archive of comfy-org__comfy-mcp for tool annotations",
+      "expected_tool": "search_repo_archive"
+    },
+    {
+      "id": "rt-06",
+      "prompt": "Find unpromoted archive cards about rate limiting",
+      "expected_tool": "search_repo_archive"
+    },
+    {
+      "id": "rt-07",
+      "prompt": "Search repo archive for acme__spine for approval guards",
+      "expected_tool": "search_repo_archive"
+    },
+    {
+      "id": "rt-08",
+      "prompt": "Look in the archive candidates for kanakkholwal__orbit",
+      "expected_tool": "search_repo_archive"
+    },
+    {
+      "id": "rt-09",
+      "prompt": "Show me the full card and code excerpt for card-1c62048ec905",
+      "expected_tool": "get_card"
+    },
+    {
+      "id": "rt-10",
+      "prompt": "Inspect card card-1b0ed95a0c98 from acme__spine",
+      "expected_tool": "get_card"
+    },
+    {
+      "id": "rt-11",
+      "prompt": "Dismiss card card-d30ccf0bc738 from acme__spine",
+      "expected_tool": "dismiss_card"
+    },
+    {
+      "id": "rt-12",
+      "prompt": "Ignore and hide card-f7df5706fcd4 in comfy-org__comfy-mcp",
+      "expected_tool": "dismiss_card"
+    },
+    {
+      "id": "rt-13",
+      "prompt": "Judge card card-901ec5ff78d4 from acme__spine and rewrite its summary",
+      "expected_tool": "judge_card"
+    },
+    {
+      "id": "rt-14",
+      "prompt": "Evaluate and score card-6b79479f466c in acme__spine",
+      "expected_tool": "judge_card"
+    },
+    {
+      "id": "rt-15",
+      "prompt": "List all xrayed repos",
+      "expected_tool": "list_xrayed_repos"
+    },
+    {
+      "id": "rt-16",
+      "prompt": "Which repositories have we scanned so far?",
+      "expected_tool": "list_xrayed_repos"
+    },
+    {
+      "id": "rt-17",
+      "prompt": "X-ray https://github.com/modelcontextprotocol/python-sdk and pitch the top patterns",
+      "expected_tool": "xray_repo"
+    },
+    {
+      "id": "rt-18",
+      "prompt": "Clone and scan owner/new-repo safely without running any code",
+      "expected_tool": "xray_repo"
+    },
+    {
+      "id": "rt-19",
+      "prompt": "Run a fresh teardown xray on acme/spine",
+      "expected_tool": "xray_repo"
+    },
+    {
+      "id": "rt-20",
+      "prompt": "Check for updates on comfy-org__comfy-mcp since the last x-ray",
+      "expected_tool": "xray_repo_updates"
+    },
+    {
+      "id": "rt-21",
+      "prompt": "Run a delta mine on acme__spine since commit abc1234",
+      "expected_tool": "xray_repo_updates"
+    },
+    {
+      "id": "rt-22",
+      "prompt": "Pull latest commits and check delta updates for acme__spine",
+      "expected_tool": "xray_repo_updates"
+    },
+    {
+      "id": "rt-23",
+      "prompt": "Keep card card-1c62048ec905 from acme__spine on the gold shelf",
+      "expected_tool": "keep_card"
+    },
+    {
+      "id": "rt-24",
+      "prompt": "Promote card-1b0ed95a0c98 and export its skill",
+      "expected_tool": "keep_card"
+    },
+    {
+      "id": "rt-25",
+      "prompt": "Approve and keep card-d2224c09771e from acme__spine",
+      "expected_tool": "keep_card"
+    }
+  ]
+}

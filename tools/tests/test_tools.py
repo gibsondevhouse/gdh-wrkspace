@@ -16,6 +16,7 @@ import clone
 import git_facts
 import sync
 import validate
+import wscommon as ws
 
 GOOD = 'Does a thing. USE FOR: doing the thing. DO NOT USE FOR: other things (use other-skill).'
 BODY = "# Title\n\n## Steps\n\n1. Do it.\n\n## Gotchas\n\n- None.\n\n## Verify\n\n- It worked.\n"
@@ -24,7 +25,7 @@ BODY = "# Title\n\n## Steps\n\n1. Do it.\n\n## Gotchas\n\n- None.\n\n## Verify\n
 def write_skill(root: Path, folder: str, front: str, body: str = BODY) -> Path:
     d = root / folder
     d.mkdir(parents=True, exist_ok=True)
-    (d / "SKILL.md").write_text(f"---\n{front}\n---\n\n{body}", encoding="utf-8", newline="\n")
+    ws.write_text(d / "SKILL.md", f"---\n{front}\n---\n\n{body}")
     return d
 
 
@@ -96,14 +97,14 @@ class Sync(unittest.TestCase):
         write_skill(self.root / "agentkit", "skills/general-thing", f'name: general-thing\ndescription: "{GOOD}"')
         suite = self.private / "projects" / "my-app"
         write_skill(suite, "skills/do-thing", f'name: do-thing\ndescription: "{GOOD}"')
-        (suite / "instructions.md").write_text("# rules\n", encoding="utf-8", newline="\n")
+        ws.write_text(suite / "instructions.md", "# rules\n")
         os.environ["WORKSPACE_HOSTNAME"] = "test-box"
         settings = {"version": 2, "machines": {"test-box": {
             "private_root": self.private.as_posix(),
             "skill_targets": [(self.home / "skills").as_posix()],
             "projects": {"my-app": self.project.as_posix()},
         }}}
-        (self.root / "config" / "settings.local.json").write_text(json.dumps(settings), encoding="utf-8", newline="\n")
+        ws.write_text(self.root / "config" / "settings.local.json", json.dumps(settings))
 
     def tearDown(self):
         os.environ.pop("WORKSPACE_HOSTNAME", None)
@@ -135,7 +136,7 @@ class Sync(unittest.TestCase):
         sync.main(["--root", str(self.root), "push", "my-app", "--apply"])
         src = self.private / "projects" / "my-app" / "skills" / "do-thing" / "SKILL.md"
         installed = self.project / ".agents" / "skills" / "do-thing" / "SKILL.md"
-        installed.write_text(src.read_text(encoding="utf-8") + "edited\n", encoding="utf-8", newline="\n")
+        ws.write_text(installed, src.read_text(encoding="utf-8") + "edited\n")
         older, newer = src.stat().st_mtime - 100, src.stat().st_mtime + 100
         os.utime(installed, (older, older))
         todo, skipped, _ = sync.pull_plan(sync.compare(sync.get_suite(self.root, "my-app"))[0])
@@ -156,6 +157,55 @@ class Sync(unittest.TestCase):
         a.write_bytes(b"one\r\ntwo\r\n")
         b.write_bytes(b"one\ntwo\n")
         self.assertTrue(sync.same_content(a, b))
+
+    def test_hooks_settings_sync_and_secondary_target_only(self):
+        suite = self.private / "projects" / "my-app"
+        ws.write_text(
+            suite / "destinations.json",
+            json.dumps({
+                "skills": [".agents/skills", ".claude/skills"],
+                "agents": [".claude/agents"],
+                "hooks": [".claude/hooks"],
+                "settings": [".claude"],
+            }),
+        )
+        (suite / "hooks").mkdir(parents=True, exist_ok=True)
+        ws.write_text(suite / "hooks" / "guard.py", "#!/usr/bin/env python3\n")
+        ws.write_text(suite / "hooks" / "guard.md", "# Doc only\n")
+        (suite / "settings").mkdir(parents=True, exist_ok=True)
+        ws.write_text(suite / "settings" / "settings.json", '{"hooks": {}}\n')
+
+        self.assertEqual(sync.main(["--root", str(self.root), "push", "my-app", "--apply"]), 0)
+        self.assertTrue((self.project / ".claude" / "hooks" / "guard.py").is_file())
+        self.assertFalse((self.project / ".claude" / "hooks" / "guard.md").exists())
+        self.assertTrue((self.project / ".claude" / "settings.json").is_file())
+
+        # Local runtime settings.local.json must be ignored; rogue skill in secondary dir must be target_only.
+        ws.write_text(self.project / ".claude" / "settings.local.json", "{}\n")
+        rogue = self.project / ".claude" / "skills" / "rogue-skill"
+        rogue.mkdir(parents=True)
+        ws.write_text(rogue / "SKILL.md", f'---\nname: rogue-skill\ndescription: "{GOOD}"\n---\n# R\n')
+
+        entries, notes = sync.compare(sync.get_suite(self.root, "my-app"))
+        states = {e.key: e.state for e in entries}
+        self.assertNotIn("settings/settings.local.json", states)
+        self.assertEqual(states.get("skills/rogue-skill/SKILL.md"), "target_only")
+        self.assertFalse(any("hooks are installed by hand" in n for n in notes))
+
+        # Personal path in settings.json blocks push.
+        ws.write_text(suite / "settings" / "settings.json", '{"cmd": "/Users/sam/hook.py"}\n')
+        self.assertEqual(sync.main(["--root", str(self.root), "push", "my-app", "--apply"]), 1)
+
+    def test_check_agent_rejects_bash_on_readonly_roles(self):
+        agent = self.root / "agentkit" / "agents" / "repo-cartographer.md"
+        agent.parent.mkdir(parents=True, exist_ok=True)
+        ws.write_text(
+            agent,
+            "---\nname: repo-cartographer\ndescription: Maps repo\ntools: Read, Grep, Glob, Bash\nmodel: inherit\n---\n"
+            "## What you are given\nx\n## What to do\ny\n## Limits\nz\n## What to return\nw\n",
+        )
+        errs = validate.check_agent(agent, require_tools_model_sections=True)
+        self.assertTrue(any("read-only role" in e and "Bash" in e for e in errs), errs)
 
 
 class Clone(unittest.TestCase):

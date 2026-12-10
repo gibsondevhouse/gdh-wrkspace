@@ -36,6 +36,7 @@ gdh-wrkspace/
 │   ├── hooks/
 │   └── workflows/
 ├── studies/             what you learned from other people's repos
+├── mcp/                 the public MCP server (own Python environment)
 ├── templates/           one starting point per kind of file
 ├── tools/               check, new, sync; stdlib Python
 ├── config/              settings.example.json ships; *.local.json does not
@@ -99,6 +100,12 @@ Everything a coding agent loads, in one place. `python tools/sync.py push --appl
 What you learned from someone else's repo, pinned to the commit you read. The folder name is `<owner>__<repo>`, lowercase. Inside: `note.md` (what it is, strengths, weaknesses, the system behind it) and optionally `playbook/` (testing strategy, practices, judgment calls) and `skills/` generated from it.
 
 **Stays out:** anything about the people. Profiles, scores, dossiers go in `private/people/`.
+
+### `mcp/`
+
+The public MCP server. `mcp/teardown-lab/` is a self-contained Python package: a repository X-ray engine, a CLI, 9 MCP tools over stdio, a Claude Code plugin and its own tests. It builds its own `.venv` with `uv`, so it is **not** in `tools/`; `tools/` stays standard-library only (decision 0007). `check.py` scans it for paths, secrets and line endings, but the package keeps its own README and test suite instead of the workspace frontmatter rules. See [decision 0014](../decisions/0014-the-public-mcp-lives-in-mcp.md).
+
+**Stays out:** harvested repository data and private working notes. The tool's own 21-lens suite ships inside the package; the workspace's general skills stay in `agentkit/`.
 
 ### `templates/`
 

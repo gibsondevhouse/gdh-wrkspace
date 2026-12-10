@@ -29,6 +29,7 @@ Sections are ordered the way a newcomer should read them.
 - [0011 — The shared design system stays with the app until it gets its own repo](decisions/0011-design-system-stays-with-the-app-until-extracted.md) *(proposed)*
 - [0012 — Rubric scores and dossier disciplines are two axes, not one](decisions/0012-rubric-scores-and-dossier-disciplines-are-two-axes.md) *(proposed)*
 - [0013 — The public workspace is MIT licensed, documents included](decisions/0013-mit-license-for-the-public-workspace.md) *(proposed)*
+- [0014 — The public MCP server lives in `mcp/`, not in `tools/`](decisions/0014-the-public-mcp-lives-in-mcp.md)
 
 ## Knowledge (`knowledge/`)
 
@@ -37,6 +38,7 @@ Sections are ordered the way a newcomer should read them.
 - [The system](knowledge/ai-agents/the-system.md) — The six parts (rulebook, checks, proof of done, skills, memory, the loop) that make a casual request to a coding agent produce careful work, and the judgment no system holds.
 - [Rubric](knowledge/ai-agents/rubric/rubric.md) — The versioned 1-to-5 yardstick with eight dimensions for scoring repos, developers, teams and yourself; every score cites evidence or is `n/a`.
 - [Rubric changelog](knowledge/ai-agents/rubric/CHANGELOG.md) — What changed in each rubric version and which versions' scores stay comparable.
+- [Deterministic Miners and LLM Judges](knowledge/ai-agents/deterministic-miners-and-llm-judges.md) — Splitting code pattern extraction into deterministic miners (finding) and LLM judges (evaluating), with three judge architectures and git-verified citations.
 
 ### Architecture (`knowledge/architecture/`)
 
@@ -58,6 +60,7 @@ Sections are ordered the way a newcomer should read them.
 - [Tailwind v4 + daisyUI 5 + baby-ui coexistence](knowledge/frontend/tailwind4-daisyui-babyui-coexistence.md) — Precedence rules for running two component systems on one CSS-first Tailwind config, and the unused-theme pattern.
 - [Accessibility checklist](knowledge/frontend/a11y-checklist.md) — Non-negotiables for every page plus the per-PR verification walk.
 - [SvelteKit + Cloudflare Pages pnpm scripts](knowledge/frontend/sveltekit-cloudflare-pnpm-scripts.md) — Runbook: what each `pnpm` script runs under the hood and which to run before commit, push or preview.
+- [Motion tokens and scaffolding for a monochrome design system](knowledge/frontend/motion-tokens-and-scaffolding-for-a-monochrome-design-system.md) — Duration scale, no-overshoot springs, state patterns and the six-layer scaffolding depth for a one-port editorial system.
 
 ### Generative media (`knowledge/generative-media/`)
 
@@ -76,6 +79,7 @@ Sections are ordered the way a newcomer should read them.
 - [Solo review gate](knowledge/process/solo-review-gate.md) — What "In Review" means on a one-person team: six steps, two exits (promote or park), stale after 3 days.
 - [Repo baseline](knowledge/process/repo-baseline.md) — The eight things every repo you own must have: conventions pair, declared test class, README, branch flow, media policy, secrets hygiene, formatter, project log.
 - [Cadence](knowledge/process/cadence.md) — The weekly, monthly, per-incident and quarterly rhythm that keeps a solo practice honest, and what each moment produces.
+- [Open-Source Licenses for Pattern Harvesting](knowledge/process/open-source-licenses-for-pattern-harvesting.md) — Educational guide to permissive, copyleft, and unlicensed GitHub repos for automated pattern extraction, attribution blocks, and export gates.
 
 ### Security (`knowledge/security/`)
 
@@ -96,6 +100,13 @@ Sections are ordered the way a newcomer should read them.
 - [comfy-org/comfy-mcp](studies/comfy-org__comfy-mcp/note.md) — A thin MCP server that passes every tool call to `comfy-cli`; read at `42cf0d1` to onboard as a contributor, with playbook, contrib notes, one agent and two skills.
 - [ltdrdata/comfyui-impact-pack](studies/ltdrdata__comfyui-impact-pack/note.md) — A 197-node ComfyUI pack that treats saved workflows as an unbreakable contract; read at `e136e62` for its widget-catalog lockfile and V1-to-V3 parity tests.
 - [kanakkholwal/college-ecosystem](studies/kanakkholwal__college-ecosystem/note.md) — A live campus platform (Next.js monorepo) with careful auth and deploy hygiene and no tests or CI gate; read at `53a0636a` for patterns to adopt and failure modes to avoid.
+- [kanakkholwal/baby-ui](studies/kanakkholwal__baby-ui/note.md) — A dual React and Svelte component registry with an embedded MCP server; read at `0c46a321` for its registry import rules and surface-depth checks.
+- [kanakkholwal/orbit](studies/kanakkholwal__orbit/note.md) — A SvelteKit PDF and media app for web, Tauri and a browser extension; read at `3e2e61d2` for its one-codebase build and the disabled Tauri CSP.
+
+## MCP server (`mcp/`)
+
+- [teardown-lab](mcp/teardown-lab/README.md) — A local repo X-ray and Two-Sided Card library, exposed as 9 MCP tools over stdio; runs from `mcp/teardown-lab/` with `uv sync`.
+- [MCP folder](mcp/README.md) — Why the server sits outside `tools/`, and the quick start.
 
 ## Agent kit (`agentkit/`)
 
@@ -115,6 +126,7 @@ Skills ([conventions](agentkit/skills/README.md)):
 - [code-reality](agentkit/skills/code-reality/SKILL.md) — Reconcile tracker, written state, GitHub and disk; fix the project's progress log.
 - [tech-debt-audit](agentkit/skills/tech-debt-audit/SKILL.md) — Find and rank technical debt; write a phased plan into the project's private audits.
 - [security-skill-gap](agentkit/skills/security-skill-gap/SKILL.md) — Turn security findings into preventative skills, guides and an audit closure.
+- [plan-scribe](agentkit/skills/plan-scribe/SKILL.md) — Brainstorm, research options, and scribe phased implementation plans.
 - [Third-party skills](agentkit/skills/SOURCES.md) — Skills someone else maintains, how to install them, and what is left out on purpose.
 
 Other kinds:
