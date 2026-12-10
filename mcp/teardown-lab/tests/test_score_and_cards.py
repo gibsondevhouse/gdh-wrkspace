@@ -32,13 +32,17 @@ from core.workspace import Workspace, read_json  # noqa: E402
 
 
 def _load_validate_module():
-    val_path = TD_ROOT.parents[2] / "gdh-wrkspace" / "tools" / "validate.py"
-    spec = importlib.util.spec_from_file_location("ws_validate", str(val_path))
-    if spec is None or spec.loader is None:
-        raise RuntimeError("could not load workspace validate.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    for base in [TD_ROOT, *TD_ROOT.parents]:
+        for cand in (base / "tools" / "validate.py", base / "gdh-wrkspace" / "tools" / "validate.py"):
+            if not cand.is_file():
+                continue
+            spec = importlib.util.spec_from_file_location("ws_validate", str(cand))
+            if spec is None or spec.loader is None:
+                raise RuntimeError(f"could not load {cand}")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+    raise RuntimeError("could not find tools/validate.py in this workspace")
 
 
 def _make_workspace(tmp_dir: Path) -> Workspace:
